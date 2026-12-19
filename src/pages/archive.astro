@@ -132,8 +132,19 @@ const sortedTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
       ))}
     </div>
 
-    <div id="archive-empty" class="hidden border border-[var(--border)] bg-[var(--surface)] px-6 py-14 text-center">
-      <p class="text-[0.95rem] text-[var(--ink-secondary)]">선택한 태그에 해당하는 글이 없습니다.</p>
+    <div id="archive-empty" class:list={[posts.length > 0 && 'hidden', 'border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center']}>
+      <p class="font-serif-kr text-[1.1rem] text-[var(--ink)]">아직 기록된 글이 없습니다.</p>
+      <p class="mt-2 text-[0.9rem] text-[var(--ink-muted)]">
+        {posts.length === 0 ? '첫 번째 글이 올라오면 이곳에 차곡차곡 쌓입니다.' : '선택한 태그에 해당하는 글이 없습니다.'}
+      </p>
+      {posts.length === 0 && (
+        <a
+          href="/"
+          class="mt-6 inline-flex min-h-[44px] items-center border border-[var(--ink)] px-5 text-[0.875rem] text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-[var(--bg)]"
+        >
+          홈으로 돌아가기
+        </a>
+      )}
     </div>
   </section>
 </BaseLayout>

@@ -90,10 +90,17 @@
       countEl.textContent = query ? `${items.length}건` : `${items.length}편 수록`;
 
       if (!items.length) {
-        resultsEl.innerHTML = `
+        resultsEl.innerHTML = query
+          ? `
           <div class="px-4 py-10 text-center">
             <p class="text-sm text-[var(--ink-secondary)]">‘${escapeHtml(query)}’에 해당하는 글이 없습니다.</p>
             <p class="mt-1.5 text-xs text-[var(--ink-muted)]">다른 키워드(예: 독서, 코트, 진주, 커피)로 찾아보세요.</p>
+          </div>
+        `
+          : `
+          <div class="px-4 py-10 text-center">
+            <p class="text-sm text-[var(--ink-secondary)]">아직 공개된 글이 없습니다.</p>
+            <p class="mt-1.5 text-xs text-[var(--ink-muted)]">첫 번째 기록이 올라오면 이곳에서 바로 찾을 수 있습니다.</p>
           </div>
         `;
         return;
