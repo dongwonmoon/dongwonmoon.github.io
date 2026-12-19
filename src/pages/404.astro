@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" noIndex={true}>
+  <section class="editorial-container flex min-h-[60vh] flex-col items-start justify-center py-20">
+    <p class="font-mono-meta text-[11px] text-[var(--accent)]">Error 404</p>
+    <h1 class="font-display mt-3 text-[clamp(3.2rem,8vw,5.5rem)] leading-none text-[var(--ink)]">
+      Page Not Found
+    </h1>
+    <p class="mt-5 max-w-md text-[0.98rem] leading-[1.8] text-[var(--ink-secondary)]">
+      찾으시는 페이지가 이동되었거나 아직 기록되지 않았습니다. 아래에서 첫 페이지로 돌아가실 수 있습니다.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="inline-flex min-h-[44px] items-center border border-[var(--ink)] bg-[var(--ink)] px-5 text-[0.875rem] font-medium text-[var(--bg)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)]"
+      >
+        첫 페이지로 이동
+      </a>
+      <a
+        href="/archive/"
+        class="inline-flex min-h-[44px] items-center border border-[var(--border-strong)] px-5 text-[0.875rem] text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+      >
+        아카이브 보기
+      </a>
+    </div>
+  </section>
+</BaseLayout>

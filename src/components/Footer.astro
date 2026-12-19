@@ -1,0 +1,81 @@
+---
+import { SITE, CATEGORIES, CATEGORY_ORDER } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-[var(--border)] bg-[var(--surface)]/60">
+  <div class="editorial-container py-14 sm:py-16">
+    <div class="grid gap-12 md:grid-cols-12">
+      <!-- Brand / Colophon -->
+      <div class="md:col-span-5">
+        <a href="/" class="font-display text-[2rem] leading-none tracking-[0.06em] text-[var(--ink)]">
+          {SITE.title}
+        </a>
+        <p class="mt-4 max-w-sm text-[0.9375rem] leading-relaxed text-[var(--ink-secondary)]">
+          {SITE.description}
+        </p>
+        <p class="font-mono-meta mt-6 text-[11px] text-[var(--ink-muted)]">
+          {SITE.location} · Curated by {SITE.author.name}
+        </p>
+      </div>
+
+      <!-- Sections -->
+      <div class="md:col-span-3">
+        <h2 class="font-mono-meta text-[11px] text-[var(--ink-muted)]">Sections</h2>
+        <ul class="mt-4 space-y-2.5 text-[0.9375rem]">
+          {CATEGORY_ORDER.map((key) => (
+            <li>
+              <a
+                href={`/category/${key}/`}
+                class="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
+              >
+                {CATEGORIES[key].labelEn} · {CATEGORIES[key].labelKo}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Directory & Colophon -->
+      <div class="md:col-span-4">
+        <h2 class="font-mono-meta text-[11px] text-[var(--ink-muted)]">Directory</h2>
+        <ul class="mt-4 space-y-2.5 text-[0.9375rem]">
+          <li>
+            <a href="/archive/" class="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]">
+              Archive & Tags
+            </a>
+          </li>
+          <li>
+            <a href="/about/" class="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]">
+              About & Now
+            </a>
+          </li>
+          <li>
+            <a href="/rss.xml" class="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]">
+              RSS Feed
+            </a>
+          </li>
+          <li>
+            <a
+              href={SITE.author.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
+            >
+              <span>GitHub</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col gap-3 border-t border-[var(--border)] pt-6 text-[11px] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
+      <p class="font-mono-meta">© {year} {SITE.author.name}. All rights reserved.</p>
+      <p class="font-mono-meta">Editorial Desk · Human taste & AI collaboration</p>
+    </div>
+  </div>
+</footer>

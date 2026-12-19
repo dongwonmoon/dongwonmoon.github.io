@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../config/site';
+import {
+  estimateReadingTime,
+  formatMonthDay,
+  getPublishedPosts,
+} from '../utils/posts';
+
+const posts = await getPublishedPosts();
+
+// Group by year descending
+const grouped = posts.reduce<Record<number, typeof posts>>((acc, post) => {
+  const year = post.data.pubDate.getFullYear();
+  acc[year] ??= [];
+  acc[year].push(post);
+  return acc;
+}, {});
+
+const years = Object.keys(grouped)
+  .map(Number)
+  .sort((a, b) => b - a);
+
+// Count tags
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const sortedTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="Archive" description="시간 순으로 정리한 모든 글과 태그 인덱스.">
+  <section class="border-b border-[var(--border)]">
+    <div class="editorial-container py-12 sm:py-16">
+      <p class="font-mono-meta text-[11px] text-[var(--accent)]">Index · 전체 목록</p>
+      <h1 class="font-display mt-2 text-[clamp(2.6rem,5vw,4rem)] leading-none text-[var(--ink)]">
+        Archive
+      </h1>
+      <p class="mt-4 max-w-xl text-[0.98rem] leading-[1.78] text-[var(--ink-secondary)]">
+        지금까지 쌓아 온 모든 기록을 연도별 인덱스와 태그로 모아 두었습니다.
+      </p>
+      <p class="font-mono-meta mt-5 text-[11px] text-[var(--ink-muted)]" id="archive-status">
+        Total {posts.length} entries · {sortedTags.length} tags
+      </p>
+    </div>
+  </section>
+
+  <section class="editorial-container py-12 sm:py-16">
+    <!-- Tag filter strip -->
+    {sortedTags.length > 0 && (
+      <div class="mb-12 border-b border-[var(--border)] pb-8">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="font-mono-meta text-[11px] text-[var(--ink-muted)]">Tags</h2>
+          <button
+            type="button"
+            id="archive-tag-reset"
+            class="font-mono-meta hidden text-[11px] text-[var(--accent)] hover:underline"
+          >
+            필터 초기화 ×
+          </button>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="태그로 필터">
+          {sortedTags.map(([tag, count]) => (
+            <button
+              type="button"
+              data-tag-btn={tag}
+              aria-pressed="false"
+              class="tag-chip inline-flex min-h-[36px] items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] px-3 text-[0.8125rem] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+            >
+              <span>#{tag}</span>
+              <span class="font-mono-meta text-[10px] text-[var(--ink-muted)]">{count}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- Year-grouped hairline ledger -->
+    <div class="space-y-14" id="archive-years">
+      {years.map((year) => (
+        <section data-year-section={year} aria-labelledby={`year-${year}`}>
+          <div class="flex items-baseline justify-between border-b border-[var(--ink)] pb-2.5">
+            <h2 id={`year-${year}`} class="font-display text-[2.2rem] leading-none text-[var(--ink)]">
+              {year}
+            </h2>
+            <span class="font-mono-meta text-[11px] text-[var(--ink-muted)]" data-year-count>
+              {grouped[year].length} entries
+            </span>
+          </div>
+
+          <ul class="divide-y divide-[var(--border)]">
+            {grouped[year].map((post) => {
+              const cat = CATEGORIES[post.data.category];
+              const readMin = estimateReadingTime(post.body);
+              return (
+                <li
+                  data-archive-row
+                  data-tags={post.data.tags.join('|')}
+                >
+                  <a
+                    href={`/posts/${post.id}/`}
+                    class="group grid grid-cols-[4.5rem_1fr] items-baseline gap-x-4 gap-y-1 py-4 transition-colors hover:bg-[var(--surface)]/80 sm:grid-cols-[5rem_7rem_1fr_5rem] sm:px-2"
+                  >
+                    <time
+                      datetime={post.data.pubDate.toISOString()}
+                      class="font-mono-meta text-[11px] text-[var(--ink-muted)]"
+                    >
+                      {formatMonthDay(post.data.pubDate)}
+                    </time>
+                    <span class="font-mono-meta hidden text-[11px] text-[var(--accent)] sm:inline">
+                      {cat.labelEn}
+                    </span>
+                    <span class="min-w-0">
+                      <span class="font-serif-kr block text-[1.06rem] font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                        {post.data.title}
+                      </span>
+                      <span class="font-mono-meta mt-0.5 block text-[10px] text-[var(--accent)] sm:hidden">
+                        {cat.labelEn} · {String(readMin).padStart(2, '0')} MIN
+                      </span>
+                    </span>
+                    <span class="font-mono-meta hidden text-right text-[11px] text-[var(--ink-muted)] sm:inline">
+                      {String(readMin).padStart(2, '0')} MIN
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <div id="archive-empty" class="hidden border border-[var(--border)] bg-[var(--surface)] px-6 py-14 text-center">
+      <p class="text-[0.95rem] text-[var(--ink-secondary)]">선택한 태그에 해당하는 글이 없습니다.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tag-chip.is-active {
+    border-color: var(--ink);
+    background-color: var(--ink);
+    color: var(--bg);
+  }
+  .tag-chip.is-active span:last-child {
+    color: var(--bg);
+    opacity: 0.78;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const tagBtns = document.querySelectorAll('[data-tag-btn]');
+    const resetBtn = document.getElementById('archive-tag-reset');
+    const yearSections = document.querySelectorAll('[data-year-section]');
+    const statusEl = document.getElementById('archive-status');
+    const emptyEl = document.getElementById('archive-empty');
+
+    const applyTag = (tag) => {
+      const url = new URL(window.location.href);
+      if (tag) {
+        url.searchParams.set('tag', tag);
+      } else {
+        url.searchParams.delete('tag');
+      }
+      window.history.replaceState({}, '', url);
+
+      tagBtns.forEach((btn) => {
+        const active = btn.getAttribute('data-tag-btn') === tag;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      resetBtn?.classList.toggle('hidden', !tag);
+
+      let totalVisible = 0;
+      yearSections.forEach((section) => {
+        const sectionRows = section.querySelectorAll('[data-archive-row]');
+        let visibleInYear = 0;
+        sectionRows.forEach((row) => {
+          const tags = (row.getAttribute('data-tags') || '').split('|');
+          const show = !tag || tags.includes(tag);
+          row.classList.toggle('hidden', !show);
+          if (show) visibleInYear++;
+        });
+        section.classList.toggle('hidden', visibleInYear === 0);
+        const countEl = section.querySelector('[data-year-count]');
+        if (countEl) countEl.textContent = `${visibleInYear} entries`;
+        totalVisible += visibleInYear;
+      });
+
+      if (statusEl) {
+        statusEl.textContent = tag ? `#${tag} · ${totalVisible} entries` : `Total ${totalVisible} entries`;
+      }
+      emptyEl?.classList.toggle('hidden', totalVisible > 0);
+    };
+
+    tagBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-tag-btn');
+        const current = new URL(window.location.href).searchParams.get('tag');
+        applyTag(current === tag ? '' : tag);
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => applyTag(''));
+
+    const initialTag = new URL(window.location.href).searchParams.get('tag');
+    if (initialTag) applyTag(initialTag);
+  })();
+</script>

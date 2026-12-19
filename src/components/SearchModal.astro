@@ -1,0 +1,225 @@
+<div
+  id="search-modal"
+  class="fixed inset-0 z-50 hidden items-start justify-center px-4 pt-[12vh] sm:pt-[14vh]"
+  role="dialog"
+  aria-modal="true"
+  aria-label="글 검색"
+>
+  <div id="search-backdrop" class="absolute inset-0 bg-[#141312]/50 backdrop-blur-[2px]"></div>
+
+  <div class="relative z-10 w-full max-w-xl overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3.5">
+      <svg class="h-[18px] w-[18px] shrink-0 text-[var(--ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <label for="search-input" class="sr-only">제목, 태그, 책 제목으로 검색</label>
+      <input
+        id="search-input"
+        type="text"
+        role="searchbox"
+        autocomplete="off"
+        placeholder="제목, 카테고리, 태그, 책 이름으로 검색…"
+        class="w-full bg-transparent text-[0.98rem] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+      />
+      <button
+        type="button"
+        id="search-close"
+        aria-label="검색 닫기"
+        class="font-mono-meta inline-flex h-8 shrink-0 items-center justify-center border border-[var(--border)] px-2 text-[10px] text-[var(--ink-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="search-results" class="max-h-[55vh] overflow-y-auto p-2" role="listbox" aria-label="검색 결과">
+      <p class="px-3 py-8 text-center text-sm text-[var(--ink-muted)]">
+        검색어를 입력해 주세요.
+      </p>
+    </div>
+
+    <div class="font-mono-meta flex items-center justify-between border-t border-[var(--border)] px-4 py-2.5 text-[10px] text-[var(--ink-muted)]">
+      <span>↑↓ 이동 · Enter 열기 · Esc 닫기</span>
+      <span id="search-count"></span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const backdrop = document.getElementById('search-backdrop');
+    const input = document.getElementById('search-input');
+    const closeBtn = document.getElementById('search-close');
+    const resultsEl = document.getElementById('search-results');
+    const countEl = document.getElementById('search-count');
+
+    if (!modal || !backdrop || !input || !closeBtn || !resultsEl || !countEl) return;
+
+    let indexData = null;
+    let loadingPromise = null;
+    let activeIdx = -1;
+    let lastTrigger = null;
+
+    const loadIndex = async () => {
+      if (indexData) return indexData;
+      if (!loadingPromise) {
+        loadingPromise = fetch('/search-index.json')
+          .then((res) => (res.ok ? res.json() : []))
+          .then((data) => {
+            indexData = Array.isArray(data) ? data : [];
+            return indexData;
+          })
+          .catch(() => {
+            indexData = [];
+            return [];
+          });
+      }
+      return loadingPromise;
+    };
+
+    const escapeHtml = (str) =>
+      String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const renderResults = (items, query) => {
+      activeIdx = -1;
+      countEl.textContent = query ? `${items.length}건` : `${items.length}편 수록`;
+
+      if (!items.length) {
+        resultsEl.innerHTML = `
+          <div class="px-4 py-10 text-center">
+            <p class="text-sm text-[var(--ink-secondary)]">‘${escapeHtml(query)}’에 해당하는 글이 없습니다.</p>
+            <p class="mt-1.5 text-xs text-[var(--ink-muted)]">다른 키워드(예: 독서, 코트, 서울, 커피)로 찾아보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      resultsEl.innerHTML = items
+        .map(
+          (item, i) => `
+          <a
+            href="${escapeHtml(item.url)}"
+            data-result-index="${i}"
+            role="option"
+            aria-selected="false"
+            class="flex flex-col gap-1 border-b border-[var(--border)] px-3.5 py-3 transition-colors last:border-b-0 hover:bg-[var(--surface-muted)]"
+          >
+            <div class="font-mono-meta flex items-center gap-2 text-[10px] text-[var(--ink-muted)]">
+              <span class="text-[var(--accent)]">${escapeHtml(item.categoryLabel)}</span>
+              <span>·</span>
+              <span>${escapeHtml(item.date)}</span>
+            </div>
+            <div class="font-serif-kr text-[1rem] font-bold text-[var(--ink)]">${escapeHtml(item.title)}</div>
+            <div class="line-clamp-1 text-[0.8125rem] text-[var(--ink-secondary)]">${escapeHtml(item.description)}</div>
+          </a>
+        `
+        )
+        .join('');
+    };
+
+    const runFilter = async () => {
+      const items = await loadIndex();
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        renderResults(items, '');
+        return;
+      }
+      const filtered = items.filter((item) => {
+        const hay = [
+          item.title,
+          item.description,
+          item.category,
+          item.categoryLabel,
+          item.categoryKo,
+          ...(item.tags ?? []),
+          item.bookTitle ?? '',
+          item.bookAuthor ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+      renderResults(filtered, input.value.trim());
+    };
+
+    const setActive = (next) => {
+      const links = resultsEl.querySelectorAll('a[data-result-index]');
+      if (!links.length) return;
+      activeIdx = (next + links.length) % links.length;
+      links.forEach((link, idx) => {
+        const isCurrent = idx === activeIdx;
+        link.classList.toggle('bg-[var(--surface-muted)]', isCurrent);
+        link.setAttribute('aria-selected', String(isCurrent));
+        if (isCurrent) {
+          link.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    };
+
+    const openModal = async (trigger) => {
+      lastTrigger = trigger ?? document.activeElement;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      input.focus();
+      await runFilter();
+    };
+
+    const closeModal = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+      }
+    };
+
+    document.querySelectorAll('[data-search-open]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(btn));
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', closeModal);
+    input.addEventListener('input', runFilter);
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActive(activeIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive(activeIdx - 1);
+      } else if (e.key === 'Enter' && activeIdx >= 0) {
+        const target = resultsEl.querySelector(`a[data-result-index="${activeIdx}"]`);
+        if (target) {
+          e.preventDefault();
+          window.location.href = target.getAttribute('href');
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const isMetaK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
+      const isSlash =
+        e.key === '/' &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName ?? '') &&
+        !document.activeElement?.isContentEditable;
+
+      if (isMetaK || isSlash) {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) {
+          openModal(document.activeElement);
+        } else {
+          input.focus();
+        }
+      } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,83 @@
+---
+import { CATEGORIES } from '../config/site';
+import { estimateReadingTime, formatDate, type PostEntry } from '../utils/posts';
+
+interface Props {
+  post: PostEntry;
+  variant?: 'standard' | 'portrait' | 'horizontal';
+  showExcerpt?: boolean;
+  index?: number;
+}
+
+const {
+  post,
+  variant = 'standard',
+  showExcerpt = true,
+  index = 0,
+} = Astro.props;
+
+const { data } = post;
+const category = CATEGORIES[data.category];
+const readingTime = estimateReadingTime(post.body);
+const aspectClass =
+  variant === 'portrait' ? 'aspect-[3/4]' : 'aspect-[4/3]';
+const subNote =
+  data.book?.title
+    ? `${data.book.title} — ${data.book.author}`
+    : data.daily?.location
+      ? data.daily.location
+      : data.fashion?.season
+        ? data.fashion.season
+        : undefined;
+---
+
+<article
+  class="group fade-up flex flex-col"
+  data-category-card={data.category}
+  style={`animation-delay: ${Math.min(index * 60, 240)}ms`}
+>
+  <a href={`/posts/${post.id}/`} class="block focus-visible:outline-offset-4">
+    {data.cover && (
+      <div class:list={['image-plate overflow-hidden border border-[var(--border)] bg-[var(--surface-muted)]', aspectClass]}>
+        <img
+          src={data.cover}
+          alt={data.coverAlt ?? data.title}
+          loading="lazy"
+          decoding="async"
+          class:list={[
+            'h-full w-full object-cover',
+            data.coverAspect === 'portrait' && variant === 'standard'
+              ? 'object-[50%_68%]'
+              : 'object-center',
+          ]}
+        />
+      </div>
+    )}
+
+    <div class="mt-4 flex flex-col gap-2">
+      <div class="font-mono-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--ink-muted)]">
+        <span class="text-[var(--accent)]">{category.labelEn}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{String(readingTime).padStart(2, '0')} MIN</span>
+      </div>
+
+      <h3 class="font-serif-kr text-[1.2rem] font-bold leading-[1.42] tracking-[-0.02em] text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--accent)] sm:text-[1.28rem]">
+        {data.title}
+      </h3>
+
+      {showExcerpt && (
+        <p class="line-clamp-2 text-[0.9375rem] leading-[1.68] text-[var(--ink-secondary)]">
+          {data.description}
+        </p>
+      )}
+
+      {subNote && (
+        <p class="mt-1 border-t border-[var(--border)] pt-2.5 text-[0.8125rem] text-[var(--ink-muted)]">
+          {subNote}
+        </p>
+      )}
+    </div>
+  </a>
+</article>

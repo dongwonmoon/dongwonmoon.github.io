@@ -1,0 +1,309 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES, SITE } from '../../config/site';
+import {
+  estimateReadingTime,
+  formatDate,
+  getPublishedPosts,
+  type PostEntry,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  prevPost: PostEntry | null;
+  nextPost: PostEntry | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+const category = CATEGORIES[data.category];
+const readingTime = estimateReadingTime(post.body);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const isPortrait = data.coverAspect === 'portrait';
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  image={data.cover}
+  type="article"
+  publishedTime={data.pubDate.toISOString()}
+>
+  <div id="reading-progress" slot="before-header" aria-hidden="true"></div>
+
+  <article class="pb-12">
+    <!-- Article Header -->
+    <header class="border-b border-[var(--border)]">
+      <div class="editorial-container py-10 sm:py-14 lg:py-16">
+        <div class="mx-auto max-w-3xl">
+          <!-- Breadcrumb -->
+          <nav aria-label="현재 위치" class="font-mono-meta flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
+            <a href="/" class="transition-colors hover:text-[var(--ink)]">Journal</a>
+            <span aria-hidden="true">/</span>
+            <a href={`/category/${data.category}/`} class="text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]">
+              {category.labelEn} · {category.labelKo}
+            </a>
+            {data.issue && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{data.issue}</span>
+              </>
+            )}
+          </nav>
+
+          <h1 class="font-serif-kr mt-6 text-[clamp(1.85rem,3.6vw,2.9rem)] font-bold leading-[1.28] tracking-[-0.025em] text-[var(--ink)]">
+            {data.title}
+          </h1>
+
+          {data.subtitle && (
+            <p class="font-serif-kr mt-4 text-[1.12rem] leading-[1.65] text-[var(--ink-secondary)]">
+              {data.subtitle}
+            </p>
+          )}
+
+          <div class="font-mono-meta mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)] pt-5 text-[11px] text-[var(--ink-muted)]">
+            <span>{SITE.author.name}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+            <span aria-hidden="true">·</span>
+            <span>{String(readingTime).padStart(2, '0')} MIN READ</span>
+            {data.daily?.location && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{data.daily.location}</span>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cover Photograph Plate -->
+    {data.cover && (
+      <div class="editorial-container mt-10 sm:mt-12">
+        <figure class:list={['mx-auto', isPortrait ? 'max-w-lg' : 'max-w-4xl']}>
+          <div
+            class:list={[
+              'overflow-hidden border border-[var(--border)] bg-[var(--surface-muted)]',
+              isPortrait ? 'aspect-[3/4]' : 'aspect-[4/3]',
+            ]}
+          >
+            <img
+              src={data.cover}
+              alt={data.coverAlt ?? data.title}
+              loading="eager"
+              fetchpriority="high"
+              class="h-full w-full object-cover"
+            />
+          </div>
+          {data.coverCaption && (
+            <figcaption class="font-mono-meta mt-2.5 text-[10px] text-[var(--ink-muted)]">
+              {data.coverCaption}
+            </figcaption>
+          )}
+        </figure>
+      </div>
+    )}
+
+    <!-- Main Body & Desktop TOC Rail -->
+    <div class="editorial-container mt-12 sm:mt-14">
+      <div class="mx-auto grid max-w-5xl gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-8 lg:col-start-1">
+          <!-- Category-Specific Editorial Metadata Card -->
+          {data.book && (
+            <aside class="mb-10 border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7" aria-label="도서 정보">
+              <p class="font-mono-meta text-[10px] text-[var(--accent)]">Book Note · 책 정보</p>
+              <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <dt class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Title</dt>
+                  <dd class="font-serif-kr mt-1 text-[1.05rem] font-bold text-[var(--ink)]">{data.book.title}</dd>
+                </div>
+                <div>
+                  <dt class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Author</dt>
+                  <dd class="mt-1 text-[0.95rem] text-[var(--ink-secondary)]">
+                    {data.book.author}
+                    {data.book.publisher && <span class="text-[var(--ink-muted)]"> · {data.book.publisher}</span>}
+                  </dd>
+                </div>
+              </dl>
+              {data.book.quote && (
+                <blockquote class="font-serif-kr mt-5 border-l-2 border-[var(--accent)] pl-4 text-[1rem] leading-[1.78] text-[var(--ink-secondary)]">
+                  “{data.book.quote}”
+                </blockquote>
+              )}
+            </aside>
+          )}
+
+          {data.fashion && (
+            <aside class="mb-10 border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7" aria-label="스타일 노트 정보">
+              <p class="font-mono-meta text-[10px] text-[var(--accent)]">Wardrobe Note · 착용 & 소재</p>
+              <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+                {data.fashion.season && (
+                  <div>
+                    <dt class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Season</dt>
+                    <dd class="mt-1 text-[0.95rem] text-[var(--ink)]">{data.fashion.season}</dd>
+                  </div>
+                )}
+                {data.fashion.fabric && (
+                  <div>
+                    <dt class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Fabric / Texture</dt>
+                    <dd class="mt-1 text-[0.95rem] text-[var(--ink)]">{data.fashion.fabric}</dd>
+                  </div>
+                )}
+                {data.fashion.items.length > 0 && (
+                  <div class="sm:col-span-2">
+                    <dt class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Items</dt>
+                    <dd class="mt-2 flex flex-wrap gap-2">
+                      {data.fashion.items.map((item) => (
+                        <span class="border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[0.8125rem] text-[var(--ink-secondary)]">
+                          {item}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </aside>
+          )}
+
+          {data.daily && (data.daily.location || data.daily.weather || data.daily.mood) && (
+            <aside class="mb-10 border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7" aria-label="일상 기록 정보">
+              <p class="font-mono-meta text-[10px] text-[var(--accent)]">Field Note · 그날의 메모</p>
+              <dl class="mt-4 grid gap-4 sm:grid-cols-3">
+                {data.daily.location && (
+                  <div>
+                    <dt class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Place</dt>
+                    <dd class="mt-1 text-[0.9375rem] text-[var(--ink)]">{data.daily.location}</dd>
+                  </div>
+                )}
+                {data.daily.weather && (
+                  <div>
+                    <dt class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Weather</dt>
+                    <dd class="mt-1 text-[0.9375rem] text-[var(--ink)]">{data.daily.weather}</dd>
+                  </div>
+                )}
+                {data.daily.mood && (
+                  <div>
+                    <dt class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Mood</dt>
+                    <dd class="mt-1 text-[0.9375rem] text-[var(--ink)]">{data.daily.mood}</dd>
+                  </div>
+                )}
+              </dl>
+            </aside>
+          )}
+
+          <!-- Essay Body -->
+          <div class="editorial-prose">
+            <Content />
+          </div>
+
+          <!-- Tags -->
+          {data.tags.length > 0 && (
+            <div class="mt-14 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-6">
+              <span class="font-mono-meta mr-2 text-[10px] text-[var(--ink-muted)]">Tags</span>
+              {data.tags.map((tag) => (
+                <a
+                  href={`/archive/?tag=${encodeURIComponent(tag)}`}
+                  class="border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[0.8125rem] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <!-- Desktop Table of Contents -->
+        {tocHeadings.length >= 2 && (
+          <aside class="hidden lg:col-span-3 lg:col-start-10 lg:block" aria-label="목차">
+            <div class="sticky top-28 border-l border-[var(--border)] pl-5">
+              <p class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Contents</p>
+              <ul class="mt-4 space-y-2.5 text-[0.84rem]">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'pl-3' : ''}>
+                    <a
+                      href={`#${h.slug}`}
+                      class="block leading-snug text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+
+    <!-- Previous / Next Editorial Navigation -->
+    {(prevPost || nextPost) && (
+      <nav aria-label="이전 및 다음 글" class="editorial-container mt-20">
+        <div class="mx-auto grid max-w-5xl gap-6 border-t border-[var(--border)] pt-10 sm:grid-cols-2">
+          <div>
+            {prevPost && (
+              <a href={`/posts/${prevPost.id}/`} class="group block">
+                <span class="font-mono-meta text-[10px] text-[var(--ink-muted)]">← Previous Essay</span>
+                <p class="font-serif-kr mt-2 text-[1.12rem] font-bold leading-snug text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                  {prevPost.data.title}
+                </p>
+              </a>
+            )}
+          </div>
+          <div class="sm:text-right">
+            {nextPost && (
+              <a href={`/posts/${nextPost.id}/`} class="group block">
+                <span class="font-mono-meta text-[10px] text-[var(--ink-muted)]">Next Essay →</span>
+                <p class="font-serif-kr mt-2 text-[1.12rem] font-bold leading-snug text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                  {nextPost.data.title}
+                </p>
+              </a>
+            )}
+          </div>
+        </div>
+      </nav>
+    )}
+  </article>
+
+  <script is:inline>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+
+      let ticking = false;
+      const update = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        bar.style.transform = `scaleX(${ratio})`;
+        ticking = false;
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(update);
+          }
+        },
+        { passive: true }
+      );
+      update();
+    })();
+  </script>
+</BaseLayout>
