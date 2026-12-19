@@ -1,6 +1,6 @@
 # 귀여워지고 싶다
 
-진주에서 읽은 책, 입은 옷, 지나간 일상들을 기록하는 개인 블로그 (`https://dongwonmoon.github.io`)입니다.
+문동원이라고 합니다. 개인 블로그 (`https://dongwonmoon.github.io`)입니다.
 
 - **Stack**: Astro 5 · Tailwind CSS v4 · Content Collections · GitHub Pages (Actions)
 - **Design**: Warm Paper (Light) / Warm Evening (Dark), *Gowun Batang*, *Instrument Serif*, *Pretendard*, *JetBrains Mono*

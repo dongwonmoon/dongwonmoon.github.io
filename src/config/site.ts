@@ -12,7 +12,7 @@ export interface CategoryMeta {
 export const SITE = {
   title: '귀여워지고 싶다',
   fullTitle: '귀여워지고 싶다',
-  description: '진주에서 읽은 책, 입은 옷, 지나간 일상들.',
+  description: '문동원이라고 합니다.',
   url: 'https://dongwonmoon.github.io',
   locale: 'ko_KR',
   lang: 'ko',
