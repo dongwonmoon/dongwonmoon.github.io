@@ -9,7 +9,6 @@ cover: "/images/editorial/fashion-coat.jpg"
 coverAlt: "나무 의자 위에 걸린 차콜 울 코트, 개어 둔 오프화이트 셔츠, 갈색 가죽 로퍼"
 coverCaption: "Charcoal wool overcoat, crisp cotton shirt, and dark leather loafers."
 coverAspect: portrait
-issue: "NO. 03"
 fashion:
   season: "2026 Autumn / Winter"
   fabric: "Heavyweight Wool · Brushed Cotton · Calf Leather"

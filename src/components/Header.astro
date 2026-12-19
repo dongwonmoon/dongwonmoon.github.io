@@ -2,8 +2,6 @@
 import { SITE } from '../config/site';
 
 const pathname = Astro.url.pathname;
-const now = new Date();
-const formattedToday = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
 
 function isActive(href: string): boolean {
   if (href === '/') return pathname === '/';
@@ -12,35 +10,16 @@ function isActive(href: string): boolean {
 ---
 
 <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-sm transition-colors duration-200">
-  <!-- Top editorial utility bar (Monocle-inspired) -->
-  <div class="hidden border-b border-[var(--border)] sm:block">
-    <div class="editorial-container flex h-8 items-center justify-between text-[11px] text-[var(--ink-muted)]">
-      <div class="font-mono-meta flex items-center gap-3">
-        <span>{SITE.location}</span>
-        <span aria-hidden="true" class="text-[var(--border-strong)]">·</span>
-        <span>{SITE.issueLabel}</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <span class="hidden md:inline">독서, 일상, 패션의 조용한 기록</span>
-        <span aria-hidden="true" class="hidden text-[var(--border-strong)] md:inline">·</span>
-        <time class="font-mono-meta" datetime={now.toISOString().slice(0, 10)}>{formattedToday}</time>
-      </div>
-    </div>
-  </div>
-
   <!-- Main masthead bar -->
   <div class="editorial-container flex h-16 items-center justify-between gap-4">
     <!-- Wordmark -->
     <a
       href="/"
-      class="group flex shrink-0 items-baseline gap-2.5 text-[var(--ink)] transition-opacity hover:opacity-80"
+      class="group flex shrink-0 items-center text-[var(--ink)] transition-opacity hover:opacity-75"
       aria-label={`${SITE.title} 홈으로 이동`}
     >
-      <span class="font-display text-[1.7rem] leading-none tracking-[0.06em] sm:text-[1.95rem]">
+      <span class="font-serif-kr whitespace-nowrap text-[1.22rem] font-bold leading-none tracking-[-0.02em] sm:text-[1.35rem]">
         {SITE.title}
-      </span>
-      <span class="font-mono-meta hidden text-[10px] text-[var(--ink-muted)] lg:inline">
-        {SITE.subtitle}
       </span>
     </a>
 
@@ -132,7 +111,7 @@ function isActive(href: string): boolean {
   <div id="mobile-menu-backdrop" class="absolute inset-0 bg-[#141312]/45 backdrop-blur-[2px]"></div>
   <div class="relative ml-auto flex h-full w-full max-w-[300px] flex-col border-l border-[var(--border)] bg-[var(--bg)] p-6 shadow-xl">
     <div class="flex items-center justify-between border-b border-[var(--border)] pb-4">
-      <span class="font-display text-2xl tracking-[0.06em]">{SITE.title}</span>
+      <span class="font-serif-kr text-[1.2rem] font-bold tracking-[-0.02em]">{SITE.title}</span>
       <button
         type="button"
         id="mobile-menu-close"
@@ -169,7 +148,7 @@ function isActive(href: string): boolean {
     </nav>
 
     <div class="mt-auto border-t border-[var(--border)] pt-5 text-xs text-[var(--ink-muted)]">
-      <p class="font-mono-meta">{SITE.location} · {SITE.issueLabel}</p>
+      <p class="font-mono-meta">{SITE.location}</p>
       <p class="mt-2 leading-relaxed">{SITE.description}</p>
     </div>
   </div>

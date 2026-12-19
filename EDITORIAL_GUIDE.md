@@ -1,4 +1,4 @@
-# EDITORIAL_GUIDE.md — DONGWON Journal 운영 매뉴얼
+# EDITORIAL_GUIDE.md — 귀여워지고 싶다 운영 매뉴얼
 
 이 문서는 **dongwonmoon.github.io** 블로그를 동원(Dongwon)님의 취향과 일관된 에디토리얼 톤으로 운영하기 위한 기준서입니다. 사용자가 짧은 메모, 사진 설명, 책 제목, 착장 리스트 등 **소재**를 주면, 이 가이드에 따라 글을 기획·작성·시각화·검수·발행합니다.
 
@@ -6,10 +6,11 @@
 
 ## 1. 브랜드 아이덴티티
 
-- **이름**: `DONGWON — JOURNAL & ARCHIVE`
+- **이름**: `귀여워지고 싶다`
+- **거점**: 진주 (`JINJU, KR`)
 - **핵심 주제**:
   - `reading` (독서 / Library) — 책에서 건져 올린 문장, 여백 메모, 다시 읽기의 기록
-  - `daily` (일상 / Dispatch) — 서울의 오후, 카페, 산책길, 계절의 속도
+  - `daily` (일상 / Dispatch) — 진주의 오후, 동네 카페, 남강 산책길, 계절의 속도
   - `fashion` (패션 / Wardrobe) — 소재의 밀도, 오래 입는 기본기, 계절의 실루엣
   - `etc` (메모 / Index) — 아직 분류하기 이른 단상, 공간, 음악, 오브제
 - **레퍼런스 무드**: *Kinfolk*, *Cereal*, *Monocle*, 조용한 독립 출판 에세이
@@ -47,7 +48,6 @@ coverCaption: "Short minimal English or Korean caption."
 coverAspect: landscape # landscape (4:3) | portrait (3:4, 패션 추천) | square (1:1)
 featured: false # 홈 히어로에 띄울 글만 true (항상 최신 1개 권장)
 draft: false # 초안은 true (production 빌드에서 자동 제외)
-issue: "NO. 05"
 
 # 카테고리별 선택 메타데이터 (해당 카테고리일 때 본문 상단 정보 카드로 자동 노출)
 book:
@@ -64,7 +64,7 @@ fashion:
     - "White Oxford Shirt"
 
 daily:
-  location: "Seoul · 성수동"
+  location: "진주 · 동네 카페"
   weather: "맑음, 3°C"
   mood: "차분한 오후"
 ---

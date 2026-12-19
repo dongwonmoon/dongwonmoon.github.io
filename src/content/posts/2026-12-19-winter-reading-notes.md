@@ -7,10 +7,9 @@ category: reading
 tags: ["독서", "겨울", "산문", "기록"]
 cover: "/images/editorial/hero-reading.jpg"
 coverAlt: "아침 햇살이 드는 오크 책상 위에 펼쳐진 리넨 양장본 책과 도자기 커피잔"
-coverCaption: "Morning light, oak desk, and an open linen notebook — Seoul."
+coverCaption: "Morning light, oak desk, and an open linen notebook — Jinju."
 coverAspect: landscape
 featured: true
-issue: "NO. 04"
 book:
   title: "다시 읽기의 기록"
   author: "Winter Reading Memo"

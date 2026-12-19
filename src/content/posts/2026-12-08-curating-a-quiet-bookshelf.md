@@ -9,7 +9,6 @@ cover: "/images/editorial/reading-bookshelf.jpg"
 coverAlt: "따뜻한 회벽 앞 오크 책장에 차분한 톤의 책들과 도자기 화병이 여유 있게 놓여 있는 모습"
 coverCaption: "Curated oak shelf with clothbound volumes and a matte stoneware vase."
 coverAspect: landscape
-issue: "NO. 01"
 book:
   title: "서가의 여백"
   author: "Bookshelf Note"

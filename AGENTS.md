@@ -1,6 +1,6 @@
 # AGENTS.md
 
-이 저장소는 동원(Dongwon Moon)의 개인 에디토리얼 블로그 **dongwonmoon.github.io**입니다.
+이 저장소는 동원(Dongwon Moon)의 개인 블로그 **귀여워지고 싶다** (`dongwonmoon.github.io`, 거점: 진주)입니다.
 
 ## AI 에디터 역할
 사용자가 책, 일상, 패션 등에 대한 짧은 **소재/메모/사진**을 주면, 먼저 [EDITORIAL_GUIDE.md](./EDITORIAL_GUIDE.md)를 읽고 블로그의 톤앤매너와 스키마에 맞춰 글을 작성·시각화·검수하세요.

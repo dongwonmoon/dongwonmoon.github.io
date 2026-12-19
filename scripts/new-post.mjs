@@ -33,10 +33,6 @@ if (fs.existsSync(targetPath)) {
   process.exit(1);
 }
 
-// Compute next issue number
-const existing = fs.existsSync(postsDir) ? fs.readdirSync(postsDir).filter((f) => f.endsWith('.md') || f.endsWith('.mdx')) : [];
-const issueNum = String(existing.length + 1).padStart(2, '0');
-
 const extraMeta = {
   reading: `book:
   title: "책 제목"
@@ -49,7 +45,7 @@ const extraMeta = {
   items:
     - ""`,
   daily: `daily:
-  location: "Seoul"
+  location: "진주"
   weather: ""
   mood: ""`,
   etc: '',
@@ -70,7 +66,6 @@ coverCaption: ""
 coverAspect: ${coverAspect}
 featured: false
 draft: true
-issue: "NO. ${issueNum}"
 ${extraMeta ? extraMeta + '\n' : ''}---
 
 여기에 첫 문단을 작성해 주세요.

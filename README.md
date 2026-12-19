@@ -1,9 +1,9 @@
-# DONGWON — Journal & Archive
+# 귀여워지고 싶다
 
-독서, 일상, 패션의 조용한 기록을 담은 개인 에디토리얼 블로그 (`https://dongwonmoon.github.io`)입니다.
+진주에서 읽은 책, 입은 옷, 지나간 일상들을 기록하는 개인 블로그 (`https://dongwonmoon.github.io`)입니다.
 
 - **Stack**: Astro 5 · Tailwind CSS v4 · Content Collections · GitHub Pages (Actions)
-- **Design**: Warm Paper (Light) / Warm Evening (Dark), *Instrument Serif*, *Gowun Batang*, *Pretendard*, *JetBrains Mono*
+- **Design**: Warm Paper (Light) / Warm Evening (Dark), *Gowun Batang*, *Instrument Serif*, *Pretendard*, *JetBrains Mono*
 - **Operator Guide**: AI와 함께 소재를 글로 다듬어 발행하는 규칙은 [EDITORIAL_GUIDE.md](./EDITORIAL_GUIDE.md)와 [AGENTS.md](./AGENTS.md)에 정리되어 있습니다.
 - **Legacy Backup**: 기존 Jekyll Chirpy 블로그는 `legacy-jekyll` 브랜치에 보존되어 있습니다.
 

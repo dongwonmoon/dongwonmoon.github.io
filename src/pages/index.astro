@@ -115,9 +115,8 @@ const categoryCounts = CATEGORY_ORDER.reduce(
                   )}
                 </div>
                 {featuredPost.data.coverCaption && (
-                  <figcaption class="font-mono-meta mt-2.5 flex items-start justify-between gap-4 text-[10px] leading-relaxed text-[var(--ink-muted)]">
-                    <span class="min-w-0">{featuredPost.data.coverCaption}</span>
-                    <span class="shrink-0 whitespace-nowrap">FIG. 01</span>
+                  <figcaption class="font-mono-meta mt-2.5 text-[10px] leading-relaxed text-[var(--ink-muted)]">
+                    {featuredPost.data.coverCaption}
                   </figcaption>
                 )}
               </figure>

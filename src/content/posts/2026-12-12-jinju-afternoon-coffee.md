@@ -4,14 +4,13 @@ subtitle: "특별한 약속이 없는 날, 콘크리트 벽과 나무 테이블 
 description: "바쁜 일정 사이에서 잠깐 숨을 고르고 싶을 때는 목적지 없이 걷다 들어간 동네의 작은 카페만 한 곳이 없습니다. 조용한 오후 세 시의 공기를 기록했습니다."
 pubDate: 2026-12-12
 category: daily
-tags: ["일상", "서울", "카페", "산책"]
+tags: ["일상", "진주", "카페", "산책"]
 cover: "/images/editorial/daily-cafe.jpg"
 coverAlt: "겨울 오후 햇살이 드는 미니멀한 카페 나무 테이블 위의 필터 커피 잔과 천 표지 노트"
-coverCaption: "Late afternoon shadows across concrete and oak — Seoul."
+coverCaption: "Late afternoon shadows across concrete and oak — Jinju."
 coverAspect: landscape
-issue: "NO. 02"
 daily:
-  location: "Seoul · Neighborhood Coffee Bar"
+  location: "진주 · 동네 카페"
   weather: "맑음, 2°C"
   mood: "차분하고 느긋한 오후"
 ---
